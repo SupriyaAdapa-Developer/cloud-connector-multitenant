@@ -1,0 +1,42 @@
+-- 001_schema.sql : core tables (v0.1)
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'app') EXEC ('CREATE SCHEMA app');
+IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'sec') EXEC ('CREATE SCHEMA sec');
+GO
+
+CREATE TABLE app.Tenants (
+    TenantId    UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Tenants_Id DEFAULT NEWID(),
+    TenantCode  VARCHAR(32)      NOT NULL,
+    DisplayName NVARCHAR(200)    NOT NULL,
+    CreatedUtc  DATETIME2(3)     NOT NULL CONSTRAINT DF_Tenants_Created DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT PK_Tenants PRIMARY KEY CLUSTERED (TenantId),
+    CONSTRAINT UQ_Tenants_Code UNIQUE (TenantCode)
+);
+
+CREATE TABLE app.Users (
+    UserId   UNIQUEIDENTIFIER NOT NULL CONSTRAINT DF_Users_Id DEFAULT NEWID(),
+    TenantId UNIQUEIDENTIFIER NOT NULL,
+    Email    NVARCHAR(320)    NOT NULL,
+    CONSTRAINT PK_Users PRIMARY KEY CLUSTERED (UserId),
+    CONSTRAINT FK_Users_Tenant FOREIGN KEY (TenantId) REFERENCES app.Tenants(TenantId)
+);
+
+CREATE TABLE app.Records (
+    RecordId BIGINT IDENTITY(1,1) NOT NULL,
+    TenantId UNIQUEIDENTIFIER NOT NULL,
+    Title    NVARCHAR(400) NOT NULL,
+    Amount   DECIMAL(18, 4) NULL,
+    CONSTRAINT PK_Records PRIMARY KEY CLUSTERED (RecordId),
+    CONSTRAINT FK_Records_Tenant FOREIGN KEY (TenantId) REFERENCES app.Tenants(TenantId)
+);
+
+CREATE TABLE sec.UserMap (
+    SqlPrincipal SYSNAME NOT NULL,
+    TenantId UNIQUEIDENTIFIER NOT NULL,
+    CONSTRAINT PK_UserMap PRIMARY KEY CLUSTERED (SqlPrincipal),
+    CONSTRAINT FK_UserMap_Tenant FOREIGN KEY (TenantId) REFERENCES app.Tenants(TenantId)
+);
+GO
