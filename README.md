@@ -1,4 +1,9 @@
 # Cloud Connector — Multi-Tenant DB
 
-Initial schema for the multi-tenant SaaS at Arete IT.
-Tables: Tenants, Users, Records.
+Multi-tenant Azure SQL architecture with Row-Level Security.
+Built at Arete IT — production deploy June 2021.
+
+## Deploy
+```bash
+SQL_SERVER=... SQL_DB=... SQL_USER=... SQL_PASSWORD=... bash deploy/deploy.sh
+```
