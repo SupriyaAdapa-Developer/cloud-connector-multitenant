@@ -1,0 +1,13 @@
+name: sql-lint
+
+on: [push, pull_request]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install sqlfluff
+        run: pip install "sqlfluff>=2.3"
+      - name: Lint T-SQL
+        run: sqlfluff lint --dialect tsql sql/
